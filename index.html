@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technics RS-263US — Cassette Tape Library</title>
+  <style>
+    :root {
+      --bg-room: #130c07;
+      --lamp-glow: rgba(255, 176, 82, 0.24);
+      --walnut-dark: #281309;
+      --walnut-mid: #472210;
+      --walnut-light: #6b361a;
+      --silver-top: #dcdad3;
+      --silver-mid: #c4c1b8;
+      --silver-dark: #9e9b91;
+      --charcoal: #22211f;
+      --charcoal-panel: #191817;
+      --vu-amber: #ffbe5c;
+      --cream: #f4e6cc;
+      --muted: #cbb493;
+      --led-red: #e8432e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 16% 10%, var(--lamp-glow), transparent 44%),
+        radial-gradient(circle at 85% 88%, rgba(214, 122, 42, 0.14), transparent 50%),
+        linear-gradient(180deg, #1b1008 0%, var(--bg-room) 100%);
+      padding: 1.75rem 1.25rem 4rem;
+    }
+
+    .scene {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(201, 156, 88, 0.25);
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: normal;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* ================= SHELF ================= */
+    .shelf-cabinet {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 220, 175, 0.025) 0px,
+          rgba(255, 220, 175, 0.025) 3px,
+          transparent 3px,
+          transparent 14px
+        ),
+        linear-gradient(180deg, #241209 0%, #170b05 100%);
+      border: 2px solid #592e16;
+      border-radius: 10px;
+      padding: 1.75rem 1.5rem 0;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.75);
+    }
+
+    .tape-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    .shelf-plank {
+      height: 20px;
+      margin: 0 -1.5rem;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 215, 165, 0.04) 0px,
+          rgba(255, 215, 165, 0.04) 6px,
+          rgba(0, 0, 0, 0.18) 6px,
+          rgba(0, 0, 0, 0.18) 12px
+        ),
+        linear-gradient(180deg, var(--walnut-light) 0%, var(--walnut-mid) 45%, var(--walnut-dark) 100%);
+      border-top: 1px solid rgba(255, 219, 170, 0.25);
+      border-radius: 0 0 8px 8px;
+    }
+
+    .tape-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .cassette-btn {
+      all: unset;
+      box-sizing: border-box;
+      display: block;
+      cursor: pointer;
+      width: 100%;
+      max-width: 285px;
+      aspect-ratio: 1.58 / 1;
+      border-radius: 11px;
+      padding: 11px;
+      background: var(--shell-color, #2c2723);
+      border: 1px solid rgba(255, 235, 200, 0.16);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .cassette-btn:hover,
+    .cassette-btn.selected {
+      transform: translateY(-6px);
+      border-color: var(--vu-amber);
+      box-shadow: 0 18px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 190, 92, 0.25);
+    }
+
+    .jcard {
+      height: 62%;
+      border-radius: 6px;
+      background: var(--label-bg, #efe2c6);
+      color: #1d140e;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 5px solid var(--stripe-color, #9c4a27);
+    }
+
+    .jcard-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: Arial, sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
+    .jcard-title {
+      font-size: 0.96rem;
+      font-weight: bold;
+    }
+
+    .jcard-sub {
+      font-size: 0.74rem;
+      font-style: italic;
+      opacity: 0.85;
+    }
+
+    .tape-window {
+      margin-top: 7px;
+      height: 31%;
+      border-radius: 16px;
+      background: rgba(12, 9, 7, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 18px;
+    }
+
+    .reel {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e8dcc6;
+      border: 3px dashed #3b322b;
+      position: relative;
+    }
+
+    .reel::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: #1b1511;
+    }
+
+    .tape-meta {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* ================= TECHNICS RS-263US CONSOLE DECK ================= */
+    .deck-wrapper {
+      margin-top: 2.25rem;
+      display: none;
+      animation: riseIn 0.35s ease;
+    }
+
+    .deck-wrapper.active {
+      display: block;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .rs263-walnut-case {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 210, 160, 0.03) 0px,
+          rgba(255, 210, 160, 0.03) 4px,
+          rgba(0, 0, 0, 0.18) 4px,
+          rgba(0, 0, 0, 0.18) 11px
+        ),
+        linear-gradient(180deg, var(--walnut-mid) 0%, var(--walnut-dark) 100%);
+      padding: 14px 16px 20px;
+      border-radius: 12px;
+      border: 1px solid #6c381c;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.85);
+    }
+
+    .rs263-chassis {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(180deg, var(--silver-top) 0%, var(--silver-mid) 65%, var(--silver-dark) 100%);
+      border-radius: 6px;
+      padding: 14px 16px 12px;
+      color: #1c1b18;
+      border: 1px solid #f0eee8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .rs263-brandbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #2b2926;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+    }
+
+    .brand-technics {
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      color: #141312;
+    }
+
+    .brand-panasonic {
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #3b3934;
+    }
+
+    .brand-model {
+      font-size: 0.74rem;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #262522;
+    }
+
+    .rs263-main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.7fr 1.15fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 840px) {
+      .rs263-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left: Top-Loading Cassette Well */
+    .cassette-well {
+      background: var(--charcoal-panel);
+      border: 3px solid #3a3834;
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.85);
+    }
+
+    .loaded-cassette {
+      background: var(--loaded-shell, #2b2622);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 10px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .loaded-label {
+      background: var(--loaded-label, #f2e4c9);
+      color: #1b130d;
+      border-radius: 5px;
+      padding: 7px 10px;
+      border-top: 5px solid var(--loaded-stripe, #a44a28);
+    }
+
+    .loaded-label-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: Arial, sans-serif;
+      font-size: 0.62rem;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .loaded-label-title {
+      font-size: 1rem;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .loaded-label-track {
+      font-size: 0.78rem;
+      font-style: italic;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .loaded-window {
+      margin-top: 8px;
+      height: 54px;
+      border-radius: 22px;
+      background: #100d0b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .loaded-window::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(255, 185, 80, 0.18), transparent 72%);
+      pointer-events: none;
+    }
+
+    .deck-reel {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #efe3cc;
+      border: 4px dashed #2e2620;
+      position: relative;
+      z-index: 1;
+    }
+
+    .deck-reel::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      background: #18130f;
+    }
+
+    .deck-reel.spinning {
+      animation: spinReel 2.4s linear infinite;
+    }
+
+    .deck-reel.fast-forward {
+      animation: spinReel 0.32s linear infinite;
+    }
+
+    .deck-reel.rewinding {
+      animation: spinReelReverse 0.32s linear infinite;
+    }
+
+    @keyframes spinReel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReelReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .well-footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      font-size: 0.68rem;
+      color: #b7b2a6;
+      letter-spacing: 0.06em;
+    }
+
+    /* Center: Mechanical 3-Digit Counter & Toggle Switches */
+    .center-controls {
+      background: #232220;
+      border: 2px solid #45423d;
+      border-radius: 6px;
+      padding: 12px 10px;
+      color: #e6e2d8;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .counter-box {
+      text-align: center;
+      width: 100%;
+    }
+
+    .panel-micro-label {
+      font-family: Arial, sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #b4afa4;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .mechanical-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #0d0c0b;
+      border: 2px solid #59554e;
+      border-radius: 4px;
+      padding: 4px 8px;
+    }
+
+    .digit-drum {
+      background: linear-gradient(180deg, #1b1a18 0%, #2e2c29 50%, #161513 100%);
+      color: #f4f1ea;
+      font-family: "Courier New", monospace;
+      font-weight: bold;
+      font-size: 1.05rem;
+      padding: 2px 5px;
+      border-radius: 2px;
+      border: 1px solid #3c3a35;
+    }
+
+    .reset-btn {
+      margin-left: 6px;
+      background: #8b867c;
+      color: #161513;
+      border: none;
+      border-radius: 3px;
+      font-family: Arial, sans-serif;
+      font-size: 0.6rem;
+      font-weight: bold;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .reset-btn:active {
+      transform: translateY(1px);
+    }
+
+    .toggle-group {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .toggle-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .metal-toggle {
+      width: 26px;
+      height: 40px;
+      background: #121110;
+      border: 1px solid #66625a;
+      border-radius: 4px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .metal-toggle::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      top: 4px;
+      height: 15px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #f3f1ec, #9e9b92);
+      transition: top 0.16s ease;
+    }
+
+    .metal-toggle.off::after {
+      top: 19px;
+    }
+
+    .rec-lamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: Arial, sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: #ccc7bc;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4a1913;
+      border: 1px solid #75271d;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .rec-dot.lit {
+      background: var(--led-red);
+      box-shadow: 0 0 10px var(--led-red);
+    }
+
+    /* Right: Dual Warm VU Meters + Sliders */
+    .meters-panel {
+      background: #232220;
+      border: 2px solid #45423d;
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vu-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .vu-meter {
+      height: 74px;
+      border-radius: 5px;
+      background: radial-gradient(circle at 50% 85%, #ffcf7d 0%, #e09638 62%, #8a5116 100%);
+      border: 2px solid #141312;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 14px rgba(255, 185, 75, 0.22);
+      position: relative;
+      overflow: hidden;
+      padding: 5px 7px;
+      color: #241507;
+      font-family: Arial, sans-serif;
+    }
+
+    .vu-scale {
+      font-size: 0.55rem;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      letter-spacing: -0.02em;
+    }
+
+    .vu-scale .red {
+      color: #9e1b11;
+    }
+
+    .vu-label {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      font-size: 0.62rem;
+      font-weight: bold;
+    }
+
+    .vu-needle {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      width: 2px;
+      height: 60px;
+      background: #1b1209;
+      transform-origin: bottom center;
+      transform: translateX(-50%) rotate(-42deg);
+      transition: transform 0.055s ease-out;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #d4cfc4;
+      font-family: Arial, sans-serif;
+      font-size: 0.63rem;
+      letter-spacing: 0.08em;
+    }
+
+    .slider-row span:first-child {
+      min-width: 52px;
+    }
+
+    .slider-row span:last-child {
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #d69845;
+      cursor: pointer;
+    }
+
+    /* Bottom Piano-Key Mechanical Levers */
+    .piano-keys {
+      margin-top: 14px;
+      background: #181715;
+      border: 2px solid #3c3a35;
+      border-radius: 6px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .piano-keys {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .piano-key {
+      user-select: none;
+      -webkit-user-select: none;
+      background: linear-gradient(180deg, #e8e5dd 0%, #c4c0b6 75%, #9d998f 100%);
+      border: 1px solid #59564f;
+      border-bottom: 5px solid #6b6860;
+      border-radius: 4px;
+      padding: 10px 4px 8px;
+      font-family: Arial, sans-serif;
+      font-size: 0.7rem;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      color: #1c1b18;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease, background 0.15s;
+    }
+
+    .piano-key:hover {
+      background: linear-gradient(180deg, #f5f2eb 0%, #d4d0c6 100%);
+    }
+
+    .piano-key.engaged,
+    .piano-key:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      background: linear-gradient(180deg, #cfc9bc 0%, #b3ada0 100%);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+
+    .piano-key.eject-key {
+      color: #7d2217;
+    }
+
+    /* ================= J-CARD LINER NOTES & TRACKLIST ================= */
+    .liner-card {
+      margin-top: 1.5rem;
+      background: linear-gradient(180deg, rgba(255, 248, 232, 0.96), rgba(240, 224, 193, 0.96));
+      color: #21160e;
+      border-radius: 8px;
+      padding: 1.35rem 1.5rem;
+      border: 1px solid #b5986a;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 760px) {
+      .liner-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .liner-heading {
+      font-family: Arial, sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #6b4c30;
+      margin-bottom: 0.5rem;
+    }
+
+    .track-buttons {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .track-item-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(92, 62, 34, 0.08);
+      border: 1px solid rgba(92, 62, 34, 0.2);
+      border-radius: 5px;
+      padding: 0.55rem 0.75rem;
+      font-family: Georgia, serif;
+      font-size: 0.92rem;
+      color: #21160e;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .track-item-btn:hover {
+      background: rgba(92, 62, 34, 0.16);
+    }
+
+    .track-item-btn.active-track {
+      background: #472210;
+      color: #f7ead2;
+      border-color: #472210;
+    }
+
+    .poem-sheet {
+      border-left: 1px dashed rgba(92, 62, 34, 0.35);
+      padding-left: 1.35rem;
+      white-space: pre-line;
+      line-height: 1.65;
+      font-size: 0.96rem;
+    }
+
+    @media (max-width: 760px) {
+      .poem-sheet {
+        border-left: none;
+        border-top: 1px dashed rgba(92, 62, 34, 0.35);
+        padding-left: 0;
+        padding-top: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <header>
+      <div>
+        <h1>Cassette Library</h1>
+        <p class="subtitle">Pick a tape from the shelf · Hold REW/FF to scrub the tape</p>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--muted);">Technics RS-263US · Walnut Ambiance</div>
+    </header>
+
+    <!-- 1. WOODEN SHELF -->
+    <section class="shelf-cabinet" aria-label="Cassette Tape Shelf">
+      <div class="tape-grid">
+        <!-- Tape 1 -->
+        <div class="tape-slot">
+          <button class="cassette-btn" type="button" data-tape="0" style="--shell-color:#2f2924; --label-bg:#f2e4c9; --stripe-color:#a44a28;">
+            <div class="jcard">
+              <div class="jcard-top">
+                <span>TAPE 01 · 60 MIN</span>
+                <span>TYPE I · NORMAL</span>
+              </div>
+              <div class="jcard-title">Original Songs</div>
+              <div class="jcard-sub">Compositions &amp; demos</div>
+            </div>
+            <div class="tape-window">
+              <span class="reel"></span>
+              <span class="reel"></span>
+            </div>
+          </button>
+          <div class="tape-meta">Original Songs</div>
+        </div>
+
+        <!-- Tape 2 -->
+        <div class="tape-slot">
+          <button class="cassette-btn" type="button" data-tape="1" style="--shell-color:#242629; --label-bg:#e9dec9; --stripe-color:#3b6254;">
+            <div class="jcard">
+              <div class="jcard-top">
+                <span>TAPE 02 · 60 MIN</span>
+                <span>TYPE II · CHROME</span>
+              </div>
+              <div class="jcard-title">Covers</div>
+              <div class="jcard-sub">Acoustic &amp; vocal covers</div>
+            </div>
+            <div class="tape-window">
+              <span class="reel"></span>
+              <span class="reel"></span>
+            </div>
+          </button>
+          <div class="tape-meta">Covers</div>
+        </div>
+
+        <!-- Tape 3 -->
+        <div class="tape-slot">
+          <button class="cassette-btn" type="button" data-tape="2" style="--shell-color:#332219; --label-bg:#f6ebd4; --stripe-color:#8c3b3b;">
+            <div class="jcard">
+              <div class="jcard-top">
+                <span>TAPE 03 · 45 MIN</span>
+                <span>TYPE I · POETRY</span>
+              </div>
+              <div class="jcard-title">French Poems</div>
+              <div class="jcard-sub">Spoken word readings</div>
+            </div>
+            <div class="tape-window">
+              <span class="reel"></span>
+              <span class="reel"></span>
+            </div>
+          </button>
+          <div class="tape-meta">French Poems</div>
+        </div>
+      </div>
+      <div class="shelf-plank"></div>
+    </section>
+
+    <!-- 2. TECHNICS RS-263US CONSOLE DECK -->
+    <section class="deck-wrapper" id="deckWrapper" aria-live="polite">
+      <div class="rs263-walnut-case">
+        <div class="rs263-chassis">
+          <div class="rs263-brandbar">
+            <div class="brand-left">
+              <span class="brand-technics">Technics</span>
+              <span class="brand-panasonic">by Panasonic</span>
+            </div>
+            <span class="brand-model">Stereo Cassette Deck RS-263US · Dolby System</span>
+          </div>
+
+          <div class="rs263-main">
+            <!-- Left: Cassette Compartment -->
+            <div class="cassette-well">
+              <div class="loaded-cassette" id="loadedCassette">
+                <div class="loaded-label" id="loadedLabel">
+                  <div class="loaded-label-header">
+                    <span id="deckTapeCode">TAPE 01</span>
+                    <span id="deckTapeSide">SIDE A</span>
+                  </div>
+                  <div class="loaded-label-title" id="deckTapeTitle">Original Songs</div>
+                  <div class="loaded-label-track" id="deckTrackNow">01. Track 1</div>
+                </div>
+                <div class="loaded-window">
+                  <span class="deck-reel" id="reelLeft"></span>
+                  <span class="deck-reel" id="reelRight"></span>
+                </div>
+              </div>
+              <div class="well-footer">
+                <span id="timeDisplay">00:00 / 00:00</span>
+                <span id="statusText">STOP</span>
+              </div>
+            </div>
+
+            <!-- Middle: Mechanical Counter & Toggle Switches -->
+            <div class="center-controls">
+              <div class="counter-box">
+                <span class="panel-micro-label">Tape Counter</span>
+                <div class="mechanical-counter">
+                  <span class="digit-drum" id="cnt0">0</span>
+                  <span class="digit-drum" id="cnt1">0</span>
+                  <span class="digit-drum" id="cnt2">0</span>
+                  <button class="reset-btn" id="resetCounterBtn" type="button" title="Reset counter to 000">RESET</button>
+                </div>
+              </div>
+
+              <div class="toggle-group">
+                <div class="toggle-unit">
+                  <span class="panel-micro-label">Dolby NR</span>
+                  <button class="metal-toggle" id="dolbyToggle" type="button" aria-label="Dolby NR"></button>
+                  <span class="panel-micro-label" id="dolbyState" style="margin:0;">ON</span>
+                </div>
+                <div class="toggle-unit">
+                  <span class="panel-micro-label">Tape EQ</span>
+                  <button class="metal-toggle off" id="eqToggle" type="button" aria-label="Tape EQ"></button>
+                  <span class="panel-micro-label" id="eqState" style="margin:0;">NORM</span>
+                </div>
+              </div>
+
+              <div class="rec-lamp">
+                <span class="rec-dot" id="playLamp"></span>
+                <span>TAPE TRANSPORT</span>
+              </div>
+            </div>
+
+            <!-- Right: Dual Warm VU Meters + Output & Tape Drive Sliders -->
+            <div class="meters-panel">
+              <div class="vu-pair">
+                <div class="vu-meter">
+                  <div class="vu-scale">
+                    <span>-20</span><span>-10</span><span>-5</span><span>0</span><span class="red">+3</span>
+                  </div>
+                  <div class="vu-needle" id="needleL"></div>
+                  <span class="vu-label">VU · L</span>
+                </div>
+                <div class="vu-meter">
+                  <div class="vu-scale">
+                    <span>-20</span><span>-10</span><span>-5</span><span>0</span><span class="red">+3</span>
+                  </div>
+                  <div class="vu-needle" id="needleR"></div>
+                  <span class="vu-label">VU · R</span>
+                </div>
+              </div>
+
+              <div class="slider-row">
+                <span>OUTPUT</span>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.9" aria-label="Output volume" />
+                <span id="volPct">90%</span>
+              </div>
+
+              <div class="slider-row">
+                <span>DRIVE</span>
+                <input type="range" id="driveSlider" min="0" max="100" step="1" value="35" aria-label="Tape drive saturation" />
+                <span id="drivePct">35%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Piano-Key Mechanical Levers -->
+          <div class="piano-keys" role="group" aria-label="Transport Controls">
+            <button class="piano-key" id="btnRew" type="button" title="Short tap: restart/previous · Hold: rewind">◄◄ REW</button>
+            <button class="piano-key" id="btnPlay" type="button">► PLAY</button>
+            <button class="piano-key" id="btnFF" type="button" title="Short tap: next track · Hold: fast-forward">►► FF</button>
+            <button class="piano-key" id="btnPause" type="button">❚❚ PAUSE</button>
+            <button class="piano-key" id="btnStop" type="button">■ STOP</button>
+            <button class="piano-key eject-key" id="btnEject" type="button">▲ EJECT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paper J-Card Liner Notes -->
+      <div class="liner-card">
+        <div>
+          <div class="liner-heading">Tape Contents</div>
+          <ul class="track-buttons" id="linerTracklist"></ul>
+        </div>
+        <div>
+          <div class="liner-heading" id="linerTextHeading">Notes / Lyrics / Poem</div>
+          <div class="poem-sheet" id="linerTextBody"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <audio id="tapeAudio" preload="metadata"></audio>
+
+  <script>
+    /* =========================================================================
+       1. MECHANICAL SOUND EFFECTS (.WAV)
+       Update the paths below to match your exact WAV filenames
+       ========================================================================= */
+    const SFX_FILES = {
+      insert: "tape-insert.wav",
+	  eject: "sfx/eject.wav",
+      play: "sfx/play.wav",
+      stop: "sfx/stop.wav",
+      rewind: "sfx/rewind.wav",
+      fastforward: "sfx/fastforward.wav"
+    };
+
+    /* =========================================================================
+       2. CASSETTE TAPES CONFIGURATION
+       ========================================================================= */
+    const tapes = [
+      {
+        code: "TAPE 01 · 60 MIN",
+        title: "Original Songs",
+        shellColor: "#2f2924",
+        labelBg: "#f2e4c9",
+        stripeColor: "#a44a28",
+        tracks: [
+          {
+            title: "Original Song 1",
+            file: "audio/orig-01.mp3",
+            notes: "Write your lyrics or a personal note for her about this song here..."
+          }
+        ]
+      },
+      {
+        code: "TAPE 02 · 60 MIN",
+        title: "Covers",
+        shellColor: "#242629",
+        labelBg: "#e9dec9",
+        stripeColor: "#3b6254",
+        tracks: [
+          {
+            title: "Monsoon",
+            file: "audio/Monsoon.mp3",
+            notes: "Why I chose this cover for you..."
+          },
+          {
+            title: "Etre à la hauteur",
+            file: "audio/Etre à la Hauteur.mp3",
+            notes: "Notes or lyrics for cover 2..."
+          }
+        ]
+      },
+      {
+        code: "TAPE 03 · 45 MIN",
+        title: "French Poems",
+        shellColor: "#332219",
+        labelBg: "#f6ebd4",
+        stripeColor: "#8c3b3b",
+        tracks: [
+          {
+			title: "Baudelaire - L'Horloge",
+			file: "audio/Baudelaire - L'Horloge.mp3",
+			notes: `Часы
+
+				Часы! Зловещий бог, бездушный и ужасный,
+				Чей палец грозно нам твердит: «Помни о том!
+				И трепетная Боль в твоём сердце больном
+				Вонзится, как стрела в мишени безучастной;
+
+				И зыбкий Восторг улетит за горизонт,
+				Как сильфида в глубь закулисной темноты;
+				Сжирает каждый миг частицу сладости,
+				Что человеку на весь век дана на фронт.
+
+				Три тысячи шестьсот раз в час Секунда шепчет:
+				«Помни!» — И голоском насмешливым, жужжа,
+				Мгновенье говорит: «Я — Прошлое уже,
+				И я твоей жизнью напилось досыта, крепко!»
+
+				Remember! Помни! Мот! Esto memor!
+				(Моя глотка из металла знает все языки.)
+				Минуты, смертный ветреный, — руды куски,
+				Не выпускай их, не добыв из них златой узор!
+
+				Помни: Время — алчный игрок за столом,
+				Что выигрывает честно каждый раз! Таков закон.
+				День убывает; ночь растёт; Помни о том!
+				Бездна всё жаждет; в клепсидре песок истощён.
+
+				Вот пробьёт час, когда божественный Случай,
+				И гордая Добродетель — дева-жена твоя,
+				И даже Раскаянье (о, последний приют бытия!), —
+				Всё скажет тебе: «Умри, старый трус! Поздно уже!»`
+		  
+		  },
+   		  {
+            title: "Baudelaire - La Musique",
+            file: "audio/Baudelaire - La Musique.mp3",
+            notes: `Музыка
+
+				Как море, музыка порой меня влечёт!
+				К звезде моей бледной,
+				Под сводом туманным иль в бездне высот
+				Плыву я победно;
+
+				Грудь выгнув вперёд и наполнив до краёв,
+				Как парус тугой,
+				Взбираюсь на гребни взметнувшихся валов,
+				Укрытых ночной мглой;
+
+				Я чувствую в теле всю страсть и тоску
+				Судна в час страданий;
+				Попутный ли ветер, иль шторм на веку
+
+				Над бездной скитаний
+				Меня убаюкают. А в час тишины —
+				Зеркало бездонной моей глубины!`
+			
+          },
+	      {
+            title: "Baudelaire - Le Chat",
+            file: "audio/Baudelaire - Le Chat.mp3",
+            notes: `Кот
+
+				I
+
+				По мозгу бродит, словно дома,
+				В своей квартире, в тишине,
+				Прекрасный кот — силён, нежен мне,
+				И полон тонкого истома.
+
+				Мяукнет — слышишь еле-еле,
+				Так тембр его нежен и тих;
+				Но заурчит — и в звуках их
+				Глубина, мощь и тайна в деле.
+
+				Тот голос, что струится вглубь,
+				В мой самый тёмный уголок,
+				Наполнит, как полночный слог,
+				И освежит, как приворот.
+
+				Он усыпляет злую боль
+				И все восторги в себе носит;
+				Длинных речей он не попросит —
+				Ему не нужен слов пароль.
+
+				Нет, не коснётся так смычок
+				Моего сердца — струн живых,
+				Не вырвет звуков золотых,
+				Как нежный, властный голосок
+
+				Твой, кот таинственный, святой,
+				Кот серафим, кот чудный, странный,
+				Где всё, как в ангеле желанном,
+				И гармонично, и сквозной!
+
+				II
+
+				От шерсти рыжей и златой
+				Идёт такой духмяный след,
+				Что как-то раз, в вечерний свет,
+				Я был окутан той мечтой,
+
+				Лишь раз погладив тот мех нежный.
+				Он — добрый дух родных теней;
+				Он судит, правит без затей
+				В своей державе безмятежной;
+				Быть может, фея он, быть может, бог?
+
+				Когда же взгляд, к нему влекомый,
+				Как будто силой притяженья,
+				Вдруг возвратится в отраженье,
+				И в глубь души гляжу я снова,
+
+				Я вижу с тихим изумленьем
+				Огонь его блестящих глаз —
+				Живых опалов светлый час,
+				Что смотрит на меня с забвеньем.`
+				
+		
+          },
+		  {
+			title: "Emile Zola - Le Ventre de Paris",
+			file: "audio/Zola - Le Ventre de Paris .mp3",
+			notes: `<a href="https://fr.wikisource.org/wiki/Le Ventre de Paris/Texte entier" target="_blank" rel="noopener noreferrer">To read text</a>`
+			
+		  },
+        ]
+      } 
+    ];
+
+    /* =========================================================================
+       3. MECHANICAL SFX AUDIO OBJECTS
+       ========================================================================= */
+    function createSfx(src, loop = false, volume = 0.85) {
+      const a = new Audio(src);
+      a.preload = "auto";
+      a.loop = loop;
+      a.volume = volume;
+      return a;
+    }
+
+    const sfx = {
+      insert: createSfx(SFX_FILES.insert, false, 0.9),
+	  eject: createSfx(SFX_FILES.eject, false, 0.9),
+      play: createSfx(SFX_FILES.play, false, 0.85),
+      stop: createSfx(SFX_FILES.stop, false, 0.85),
+      rewind: createSfx(SFX_FILES.rewind, true, 0.8),
+      fastforward: createSfx(SFX_FILES.fastforward, true, 0.8)
+    };
+
+    function triggerOneShotSfx(audioObj) {
+      if (!audioObj) return;
+      audioObj.currentTime = 0;
+      audioObj.play().catch(() => {});
+    }
+
+    function stopLoopSfx(audioObj) {
+      if (!audioObj) return;
+      audioObj.pause();
+      audioObj.currentTime = 0;
+    }
+
+    /* =========================================================================
+       4. DOM REFERENCES & STATE
+       ========================================================================= */
+    const tapeAudio = document.getElementById("tapeAudio");
+    const deckWrapper = document.getElementById("deckWrapper");
+    const loadedCassette = document.getElementById("loadedCassette");
+    const loadedLabel = document.getElementById("loadedLabel");
+    const deckTapeCode = document.getElementById("deckTapeCode");
+    const deckTapeTitle = document.getElementById("deckTapeTitle");
+    const deckTrackNow = document.getElementById("deckTrackNow");
+    const timeDisplay = document.getElementById("timeDisplay");
+    const statusText = document.getElementById("statusText");
+    const reelLeft = document.getElementById("reelLeft");
+    const reelRight = document.getElementById("reelRight");
+    const playLamp = document.getElementById("playLamp");
+    const linerTracklist = document.getElementById("linerTracklist");
+    const linerTextHeading = document.getElementById("linerTextHeading");
+    const linerTextBody = document.getElementById("linerTextBody");
+    const needleL = document.getElementById("needleL");
+    const needleR = document.getElementById("needleR");
+
+    let currentTapeIndex = 0;
+    let currentTrackIndex = 0;
+    let counterOffset = 0;
+    let dolbyOn = true;
+    let chromeEq = false;
+    let driveAmount = 35;
+    let isDeckActive = false;
+
+    // Web Audio API DSP state
+    const isHttpServed = window.location.protocol === "http:" || window.location.protocol === "https:";
+    let audioCtx = null;
+    let dspConnected = false;
+    let waveShaper = null;
+    let warmthShelf = null;
+    let tapeLowpass = null;
+    let hissGain = null;
+    let analyserL = null;
+    let analyserR = null;
+    let timeDataL = null;
+    let timeDataR = null;
+    let smoothedVuL = -42;
+    let smoothedVuR = -42;
+
+    // Rewind / Fast-Forward state
+    let scrubInterval = null;
+    let scrubHoldTimeout = null;
+    let isScrubbing = false;
+    let wasPlayingBeforeScrub = false;
+
+    /* =========================================================================
+       5. WEB AUDIO API DSP CHAIN (DRIVE + TAPE HISS GATED ON PLAY)
+       ========================================================================= */
+    function makeTapeDriveCurve(amount) {
+      const k = (amount / 100) * 18;
+      const nSamples = 44100;
+      const curve = new Float32Array(nSamples);
+      for (let i = 0; i < nSamples; i++) {
+        const x = (i * 2) / nSamples - 1;
+        curve[i] = k === 0 ? x : Math.tanh(x * (1 + k * 0.35)) / Math.tanh(1 + k * 0.35);
+      }
+      return curve;
+    }
+
+    function ensureAudioContext() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return null;
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function setupTapeDSP() {
+      const ctx = ensureAudioContext();
+      if (!ctx || dspConnected) return;
+
+      if (isHttpServed) {
+        try {
+          const source = ctx.createMediaElementSource(tapeAudio);
+
+          warmthShelf = ctx.createBiquadFilter();
+          warmthShelf.type = "lowshelf";
+          warmthShelf.frequency.value = 115;
+          warmthShelf.gain.value = 2.2;
+
+          waveShaper = ctx.createWaveShaper();
+          waveShaper.curve = makeTapeDriveCurve(driveAmount);
+          waveShaper.oversample = "2x";
+
+          tapeLowpass = ctx.createBiquadFilter();
+          tapeLowpass.type = "lowpass";
+          tapeLowpass.frequency.value = chromeEq ? 16500 : 14200;
+
+          const splitter = ctx.createChannelSplitter(2);
+          analyserL = ctx.createAnalyser();
+          analyserR = ctx.createAnalyser();
+          analyserL.fftSize = 512;
+          analyserR.fftSize = 512;
+          timeDataL = new Float32Array(analyserL.fftSize);
+          timeDataR = new Float32Array(analyserR.fftSize);
+
+          source.connect(warmthShelf);
+          warmthShelf.connect(waveShaper);
+          waveShaper.connect(tapeLowpass);
+          tapeLowpass.connect(splitter);
+          splitter.connect(analyserL, 0);
+          splitter.connect(analyserR, 1);
+          tapeLowpass.connect(ctx.destination);
+
+          dspConnected = true;
+        } catch (err) {
+          console.warn("DSP fallback active:", err);
+        }
+      }
+
+      // Synthesized warm analog tape hiss (muted when STOP/PAUSE)
+      const bufferLen = ctx.sampleRate * 3;
+      const noiseBuffer = ctx.createBuffer(1, bufferLen, ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufferLen; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        output[i] = (b0 + b1 + b2 + white * 0.08) * 0.25;
+      }
+
+      const hissSource = ctx.createBufferSource();
+      hissSource.buffer = noiseBuffer;
+      hissSource.loop = true;
+
+      const hissFilter = ctx.createBiquadFilter();
+      hissFilter.type = "bandpass";
+      hissFilter.frequency.value = 3400;
+      hissFilter.Q.value = 0.6;
+
+      hissGain = ctx.createGain();
+      hissGain.gain.value = 0;
+
+      hissSource.connect(hissFilter);
+      hissFilter.connect(hissGain);
+      hissGain.connect(ctx.destination);
+      hissSource.start();
+    }
+
+    function syncHissWithPlayback() {
+      if (!audioCtx || !hissGain) return;
+      const activelyPlaying = isDeckActive && !tapeAudio.paused && !tapeAudio.ended && !isScrubbing;
+      const targetGain = activelyPlaying ? (dolbyOn ? 0.0045 : 0.015) : 0;
+      hissGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      hissGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.03);
+    }
+
+    /* =========================================================================
+       6. STEREO RMS VU METER ANIMATION
+       ========================================================================= */
+    function computeRmsAngle(analyserNode, buffer) {
+      analyserNode.getFloatTimeDomainData(buffer);
+      let sumSq = 0;
+      for (let i = 0; i < buffer.length; i++) {
+        sumSq += buffer[i] * buffer[i];
+      }
+      const rms = Math.sqrt(sumSq / buffer.length);
+      const db = 20 * Math.log10(Math.max(rms, 0.001));
+      const normalized = Math.max(0, Math.min(1, (db + 42) / 38));
+      return -42 + normalized * 80;
+    }
+
+    function animateVUMeters(now) {
+      let targetL = -42;
+      let targetR = -42;
+
+      if (isDeckActive && !tapeAudio.paused && !tapeAudio.ended && !isScrubbing) {
+        if (dspConnected && analyserL && analyserR) {
+          targetL = computeRmsAngle(analyserL, timeDataL);
+          targetR = computeRmsAngle(analyserR, timeDataR);
+        } else {
+          const t = now * 0.006;
+          targetL = -22 + Math.sin(t * 1.7) * 16 + Math.cos(t * 3.1) * 8;
+          targetR = -22 + Math.cos(t * 1.9) * 16 + Math.sin(t * 2.7) * 8;
+        }
+      }
+
+      smoothedVuL += (targetL - smoothedVuL) * (targetL > smoothedVuL ? 0.38 : 0.16);
+      smoothedVuR += (targetR - smoothedVuR) * (targetR > smoothedVuR ? 0.38 : 0.16);
+
+      needleL.style.transform = `translateX(-50%) rotate(${smoothedVuL.toFixed(1)}deg)`;
+      needleR.style.transform = `translateX(-50%) rotate(${smoothedVuR.toFixed(1)}deg)`;
+      requestAnimationFrame(animateVUMeters);
+    }
+    requestAnimationFrame(animateVUMeters);
+
+    /* =========================================================================
+       7. HOLD-TO-REWIND & HOLD-TO-FAST-FORWARD WITH WAV SFX
+       ========================================================================= */
+    function beginScrub(direction) {
+      clearTimeout(scrubHoldTimeout);
+      isScrubbing = false;
+
+      scrubHoldTimeout = setTimeout(() => {
+        isScrubbing = true;
+        wasPlayingBeforeScrub = !tapeAudio.paused;
+        tapeAudio.pause();
+        syncHissWithPlayback();
+
+        statusText.textContent = direction < 0 ? "REWIND <<" : "FAST FWD >>";
+        reelLeft.className = `deck-reel ${direction < 0 ? "rewinding" : "fast-forward"}`;
+        reelRight.className = `deck-reel ${direction < 0 ? "rewinding" : "fast-forward"}`;
+        document.getElementById(direction < 0 ? "btnRew" : "btnFF").classList.add("engaged");
+
+        const activeLoop = direction < 0 ? sfx.rewind : sfx.fastforward;
+        activeLoop.currentTime = 0;
+        activeLoop.play().catch(() => {});
+
+        scrubInterval = setInterval(() => {
+          const step = 0.65 * direction;
+          const nextTime = tapeAudio.currentTime + step;
+          if (nextTime <= 0) {
+            tapeAudio.currentTime = 0;
+            endScrub(direction, true);
+          } else if (isFinite(tapeAudio.duration) && nextTime >= tapeAudio.duration) {
+            tapeAudio.currentTime = tapeAudio.duration;
+            endScrub(direction, true);
+          } else {
+            tapeAudio.currentTime = nextTime;
+          }
+          timeDisplay.textContent = `${formatTime(tapeAudio.currentTime)} / ${formatTime(tapeAudio.duration)}`;
+          updateCounterDisplay(tapeAudio.currentTime);
+        }, 80);
+      }, 180);
+    }
+
+    function endScrub(direction, hitTapeEnd = false) {
+      clearTimeout(scrubHoldTimeout);
+      document.getElementById(direction < 0 ? "btnRew" : "btnFF").classList.remove("engaged");
+
+      if (isScrubbing) {
+        clearInterval(scrubInterval);
+        scrubInterval = null;
+        isScrubbing = false;
+        stopLoopSfx(sfx.rewind);
+        stopLoopSfx(sfx.fastforward);
+        triggerOneShotSfx(sfx.stop);
+
+        if (!hitTapeEnd && wasPlayingBeforeScrub) {
+          triggerOneShotSfx(sfx.play);
+          tapeAudio.play().then(() => setTransportState("PLAY")).catch(() => setTransportState("STOP"));
+        } else {
+          setTransportState("STOP");
+        }
+      } else if (!hitTapeEnd) {
+        triggerOneShotSfx(sfx.stop);
+        if (direction < 0) {
+          if (tapeAudio.currentTime > 2.5) {
+            tapeAudio.currentTime = 0;
+          } else {
+            const prev = (currentTrackIndex - 1 + tapes[currentTapeIndex].tracks.length) % tapes[currentTapeIndex].tracks.length;
+            loadTrack(prev, !tapeAudio.paused);
+          }
+        } else {
+          const next = (currentTrackIndex + 1) % tapes[currentTapeIndex].tracks.length;
+          loadTrack(next, !tapeAudio.paused);
+        }
+      }
+    }
+
+    /* =========================================================================
+       8. TRANSPORT CONTROLS & HELPERS
+       ========================================================================= */
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateCounterDisplay(seconds) {
+      const counts = Math.max(0, Math.floor(seconds * 1.4 - counterOffset)) % 1000;
+      const str = String(counts).padStart(3, "0");
+      document.getElementById("cnt0").textContent = str[0];
+      document.getElementById("cnt1").textContent = str[1];
+      document.getElementById("cnt2").textContent = str[2];
+    }
+
+    function setTransportState(state) {
+      statusText.textContent = state;
+      const playing = state === "PLAY";
+      reelLeft.className = playing ? "deck-reel spinning" : "deck-reel";
+      reelRight.className = playing ? "deck-reel spinning" : "deck-reel";
+      playLamp.classList.toggle("lit", playing);
+      syncHissWithPlayback();
+
+      document.getElementById("btnPlay").classList.toggle("engaged", state === "PLAY");
+      document.getElementById("btnPause").classList.toggle("engaged", state === "PAUSE");
+      document.getElementById("btnStop").classList.toggle("engaged", state === "STOP");
+    }
+
+    function loadTrack(trackIdx, autoplay = false) {
+      const tape = tapes[currentTapeIndex];
+      currentTrackIndex = trackIdx;
+      const track = tape.tracks[trackIdx];
+
+      tapeAudio.src = track.file;
+      tapeAudio.load();
+      deckTrackNow.textContent = `${String(trackIdx + 1).padStart(2, "0")}. ${track.title}`;
+      linerTextHeading.textContent = `${track.title} — Notes & Lyrics`;
+      linerTextBody.innerHTML = track.notes;
+
+      document.querySelectorAll(".track-item-btn").forEach((el, idx) => {
+        el.classList.toggle("active-track", idx === trackIdx);
+      });
+
+      if (autoplay) {
+        setupTapeDSP();
+        tapeAudio.play()
+          .then(() => setTransportState("PLAY"))
+          .catch(() => setTransportState("STOP"));
+      } else {
+        setTransportState("STOP");
+      }
+    }
+
+    function selectTape(tapeIdx) {
+      currentTapeIndex = tapeIdx;
+      isDeckActive = true;
+      counterOffset = 0;
+      updateCounterDisplay(0);
+
+      triggerOneShotSfx(sfx.insert);
+
+      const tape = tapes[tapeIdx];
+      loadedCassette.style.setProperty("--loaded-shell", tape.shellColor);
+      loadedLabel.style.background = tape.labelBg;
+      loadedLabel.style.borderTopColor = tape.stripeColor;
+      deckTapeCode.textContent = tape.code;
+      deckTapeTitle.textContent = tape.title;
+
+      linerTracklist.innerHTML = "";
+      tape.tracks.forEach((tr, idx) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "track-item-btn";
+        btn.innerHTML = `<span>${String(idx + 1).padStart(2, "0")}. ${tr.title}</span><span>►</span>`;
+        btn.addEventListener("click", () => {
+          triggerOneShotSfx(sfx.play);
+          loadTrack(idx, true);
+        });
+        li.appendChild(btn);
+        linerTracklist.appendChild(li);
+      });
+
+      document.querySelectorAll(".cassette-btn").forEach((btn, idx) => {
+        btn.classList.toggle("selected", idx === tapeIdx);
+      });
+
+      deckWrapper.classList.add("active");
+      loadTrack(0, false);
+      deckWrapper.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    document.querySelectorAll(".cassette-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectTape(Number(btn.dataset.tape)));
+    });
+
+    document.getElementById("btnPlay").addEventListener("click", () => {
+      if (!isDeckActive) return;
+      triggerOneShotSfx(sfx.play);
+      setupTapeDSP();
+      tapeAudio.play()
+        .then(() => setTransportState("PLAY"))
+        .catch((err) => console.error("Audio play failed:", err));
+    });
+
+    document.getElementById("btnPause").addEventListener("click", () => {
+      if (!isDeckActive) return;
+      triggerOneShotSfx(sfx.stop);
+      tapeAudio.pause();
+      setTransportState("PAUSE");
+    });
+
+    document.getElementById("btnStop").addEventListener("click", () => {
+      if (!isDeckActive) return;
+      triggerOneShotSfx(sfx.stop);
+      tapeAudio.pause();
+      tapeAudio.currentTime = 0;
+      setTransportState("STOP");
+    });
+
+    const btnRew = document.getElementById("btnRew");
+    const btnFF = document.getElementById("btnFF");
+
+    btnRew.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || !isDeckActive) return;
+      beginScrub(-1);
+    });
+    btnRew.addEventListener("pointerup", () => endScrub(-1));
+    btnRew.addEventListener("pointerleave", () => { if (isScrubbing) endScrub(-1); else clearTimeout(scrubHoldTimeout); });
+
+    btnFF.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || !isDeckActive) return;
+      beginScrub(1);
+    });
+    btnFF.addEventListener("pointerup", () => endScrub(1));
+    btnFF.addEventListener("pointerleave", () => { if (isScrubbing) endScrub(1); else clearTimeout(scrubHoldTimeout); });
+
+    document.getElementById("btnEject").addEventListener("click", () => {
+      isDeckActive = false;
+      tapeAudio.pause();
+      tapeAudio.currentTime = 0;
+      stopLoopSfx(sfx.rewind);
+      stopLoopSfx(sfx.fastforward);
+      setTransportState("STOP");
+      triggerOneShotSfx(sfx.eject);
+      deckWrapper.classList.remove("active");
+      document.querySelectorAll(".cassette-btn").forEach((b) => b.classList.remove("selected"));
+    });
+
+    tapeAudio.addEventListener("play", syncHissWithPlayback);
+    tapeAudio.addEventListener("pause", syncHissWithPlayback);
+    tapeAudio.addEventListener("ended", () => {
+      syncHissWithPlayback();
+      const tracks = tapes[currentTapeIndex].tracks;
+      if (currentTrackIndex + 1 < tracks.length) {
+        loadTrack(currentTrackIndex + 1, true);
+      } else {
+        triggerOneShotSfx(sfx.stop);
+        setTransportState("STOP");
+      }
+    });
+
+    tapeAudio.addEventListener("timeupdate", () => {
+      timeDisplay.textContent = `${formatTime(tapeAudio.currentTime)} / ${formatTime(tapeAudio.duration)}`;
+      updateCounterDisplay(tapeAudio.currentTime);
+    });
+
+    document.getElementById("resetCounterBtn").addEventListener("click", () => {
+      counterOffset = tapeAudio.currentTime * 1.4;
+      updateCounterDisplay(tapeAudio.currentTime);
+    });
+
+    document.getElementById("dolbyToggle").addEventListener("click", (e) => {
+      dolbyOn = !dolbyOn;
+      e.currentTarget.classList.toggle("off", !dolbyOn);
+      document.getElementById("dolbyState").textContent = dolbyOn ? "ON" : "OFF";
+      syncHissWithPlayback();
+    });
+
+    document.getElementById("eqToggle").addEventListener("click", (e) => {
+      chromeEq = !chromeEq;
+      e.currentTarget.classList.toggle("off", !chromeEq);
+      document.getElementById("eqState").textContent = chromeEq ? "CrO2" : "NORM";
+      if (tapeLowpass && audioCtx) {
+        tapeLowpass.frequency.setTargetAtTime(chromeEq ? 16500 : 14200, audioCtx.currentTime, 0.05);
+      }
+    });
+
+    document.getElementById("volumeSlider").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      tapeAudio.volume = val;
+      document.getElementById("volPct").textContent = `${Math.round(val * 100)}%`;
+    });
+
+    document.getElementById("driveSlider").addEventListener("input", (e) => {
+      driveAmount = Number(e.target.value);
+      document.getElementById("drivePct").textContent = `${driveAmount}%`;
+      if (waveShaper) {
+        waveShaper.curve = makeTapeDriveCurve(driveAmount);
+      }
+    });
+  </script>
+</body>
+</html>
