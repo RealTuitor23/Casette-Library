@@ -1233,7 +1233,7 @@
     let counterOffset = 0;
     let dolbyOn = true;
     let chromeEq = false;
-    let driveAmount = 35;
+    let driveAmount = 15;
     let isDeckActive = false;
 
     // Web Audio API DSP state
@@ -1261,12 +1261,12 @@
        5. WEB AUDIO API DSP CHAIN (DRIVE + TAPE HISS GATED ON PLAY)
        ========================================================================= */
     function makeTapeDriveCurve(amount) {
-      const k = (amount / 100) * 18;
+      const k = (amount / 100) * 4.5;
       const nSamples = 44100;
       const curve = new Float32Array(nSamples);
       for (let i = 0; i < nSamples; i++) {
         const x = (i * 2) / nSamples - 1;
-        curve[i] = k === 0 ? x : Math.tanh(x * (1 + k * 0.35)) / Math.tanh(1 + k * 0.35);
+        curve[i] = k === 0 ? x : Math.tanh(x * (1 + k * 0.15)) / Math.tanh(1 + k * 0.15);
       }
       return curve;
     }
@@ -1290,7 +1290,7 @@
           warmthShelf = ctx.createBiquadFilter();
           warmthShelf.type = "lowshelf";
           warmthShelf.frequency.value = 115;
-          warmthShelf.gain.value = 2.2;
+          warmthShelf.gain.value = 0.8;
 
           waveShaper = ctx.createWaveShaper();
           waveShaper.curve = makeTapeDriveCurve(driveAmount);
